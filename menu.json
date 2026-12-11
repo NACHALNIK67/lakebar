@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T21:56:44.388Z",
+  "updatedAt": "2026-12-11T21:57:11.566Z",
   "hideUnavailable": true,
   "categories": [
     {
@@ -26,7 +26,7 @@
           "emoji": "🍓",
           "price": null,
           "tags": [],
-          "available": true
+          "available": false
         },
         {
           "id": "mojito-na",
@@ -57,7 +57,7 @@
             "hit",
             "alc"
           ],
-          "available": true
+          "available": false
         },
         {
           "id": "aperol",
@@ -118,7 +118,7 @@
           "emoji": "☕",
           "price": null,
           "tags": [],
-          "available": true
+          "available": false
         },
         {
           "id": "espresso",
