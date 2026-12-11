@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T22:30:00+01:00",
+  "updatedAt": "2026-12-11T21:56:30.659Z",
   "hideUnavailable": true,
   "categories": [
     {
@@ -14,7 +14,9 @@
           "desc": "Маракуйя, сок лайма, сироп, мята, газированная вода",
           "emoji": "🥭",
           "price": null,
-          "tags": ["hit"],
+          "tags": [
+            "hit"
+          ],
           "available": true
         },
         {
@@ -24,7 +26,7 @@
           "emoji": "🍓",
           "price": null,
           "tags": [],
-          "available": true
+          "available": false
         },
         {
           "id": "mojito-na",
@@ -32,7 +34,9 @@
           "desc": "Сок лайма, сироп, мята, лайм, газированная вода",
           "emoji": "🌿",
           "price": null,
-          "tags": ["soft"],
+          "tags": [
+            "soft"
+          ],
           "available": true
         }
       ]
@@ -49,7 +53,10 @@
           "desc": "Ванильная водка, сироп, игристое вино, маракуйя",
           "emoji": "⭐",
           "price": null,
-          "tags": ["hit", "alc"],
+          "tags": [
+            "hit",
+            "alc"
+          ],
           "available": true
         },
         {
@@ -58,7 +65,9 @@
           "desc": "Ликёр Aperol, игристое вино, газированная вода",
           "emoji": "🍊",
           "price": null,
-          "tags": ["alc"],
+          "tags": [
+            "alc"
+          ],
           "available": true
         },
         {
@@ -67,7 +76,9 @@
           "desc": "Светлый ром, сироп, сок лайма, мята, газированная вода",
           "emoji": "🍃",
           "price": null,
-          "tags": ["alc"],
+          "tags": [
+            "alc"
+          ],
           "available": true
         },
         {
@@ -76,7 +87,9 @@
           "desc": "Виски, кола",
           "emoji": "🧊",
           "price": null,
-          "tags": ["alc"],
+          "tags": [
+            "alc"
+          ],
           "available": true
         },
         {
@@ -85,7 +98,9 @@
           "desc": "Джин, тоник",
           "emoji": "🧞",
           "price": null,
-          "tags": ["alc"],
+          "tags": [
+            "alc"
+          ],
           "available": true
         }
       ]
