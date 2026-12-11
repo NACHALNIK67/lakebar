@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lake Bar — меню коктейлей и напитков</title>
-<meta name="description" content="Меню Lake Bar: авторские и классические коктейли, лимонады и кофе. Закажите в пару касаний через WhatsApp или Telegram.">
+<meta name="description" content="Меню Lake Bar: авторские и классические коктейли, лимонады и кофе. Закажите в пару касаний через Telegram.">
 <meta name="theme-color" content="#0b2a33">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nachalnik67.github.io/lakebar/">
 <meta property="og:title" content="Lake Bar — меню">
-<meta property="og:description" content="Коктейли, лимонады и кофе у воды. Заказ через WhatsApp или Telegram.">
+<meta property="og:description" content="Коктейли, лимонады и кофе у воды. Заказ через Telegram.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍹</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,7 +171,6 @@
   <label for="comment">Комментарий</label>
   <textarea id="comment" rows="2" placeholder="Без льда, поменьше сиропа…"></textarea>
   <div class="btns">
-    <button class="btn wa block" id="sendwa">Отправить в WhatsApp</button>
     <button class="btn tg block" id="sendtg">Отправить в Telegram</button>
     <button class="btn ghost block" id="closecart">Вернуться к меню</button>
   </div>
@@ -199,7 +198,6 @@ const MENU = [
     { name:'Американо', desc:'Эспрессо и горячая вода',         emoji:'☕', price:null },
   ]},
 ];
-const WA_PHONE = '79649228901';
 const TG_USER  = 'Cheb_urash';
 const TAGS = { hit:['Хит','hit'], soft:['Без алкоголя','soft'], alc:['18+','alc'] };
 /* ================================================================================ */
@@ -285,7 +283,6 @@ $('#closecart').onclick = closeSheet;
 $('#overlay').onclick = closeSheet;
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
 $('#clearcart').onclick = ()=>{ cart={}; save(); document.querySelectorAll('.item').forEach(updateItem); updateCart(); };
-$('#sendwa').onclick = ()=> window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(orderText())}`, '_blank');
 $('#sendtg').onclick = async ()=>{
   try { await navigator.clipboard.writeText(orderText()); toast('Заказ скопирован — вставьте его в чат'); } catch(e) { toast('Откроется чат — опишите заказ'); }
   setTimeout(()=>window.open(`https://t.me/${TG_USER}`, '_blank'), 600);
