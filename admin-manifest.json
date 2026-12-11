@@ -1,0 +1,17 @@
+{
+  "name": "Lake Bar — Админ",
+  "short_name": "Lake Bar",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b2a33",
+  "theme_color": "#0b2a33",
+  "icons": [
+    {
+      "src": "admin-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

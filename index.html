@@ -65,6 +65,12 @@
   .tag.alc{background:rgba(255,184,107,.15);color:var(--warn)}
   .desc{color:var(--muted);font-size:14.5px;margin-top:4px}
   .price{font-weight:700;margin-top:8px}
+  .item.unavail{opacity:.48;pointer-events:none}
+  .unavail-badge{font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.08);color:var(--muted);white-space:nowrap}
+  .empty-menu{margin:24px 0;padding:28px 20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--card-b);text-align:center;color:var(--muted)}
+  .empty-menu b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+  .skeleton{height:88px;border-radius:var(--radius);background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
   .ctrl{flex:none;align-self:center}
   .add{width:42px;height:42px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:24px;font-weight:700;line-height:1;display:grid;place-items:center;transition:transform .15s}
   .add:active{transform:scale(.92)}
@@ -173,129 +179,222 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ====== МЕНЮ: редактируйте здесь. price — цена в рублях (null = не показывать) ====== */
-const MENU = [
-  { id:'soft', title:'Безалкогольные', icon:'🍋', note:'Освежающие лимонады — для всех возрастов', items:[
-    { name:'Лимонад маракуйя', desc:'Маракуйя, сок лайма, сироп, мята, газированная вода', emoji:'🥭', price:null, tags:['hit'] },
-    { name:'Ягодный лимонад',  desc:'Ягодное пюре, сироп, мята, газированная вода',   emoji:'🍓', price:null },
-    { name:'Мохито б/а',       desc:'Сок лайма, сироп, мята, лайм, газированная вода', emoji:'🌿', price:null, tags:['soft'] },
-  ]},
-  { id:'cocktails', title:'Коктейли', icon:'🍸', note:'Только для гостей старше 18 лет', items:[
-    { name:'Lake Star',        desc:'Ванильная водка, сироп, игристое вино, маракуйя', emoji:'⭐', price:null, tags:['hit','alc'] },
-    { name:'Апероль',          desc:'Ликёр Aperol, игристое вино, газированная вода', emoji:'🍊', price:null, tags:['alc'] },
-    { name:'Мохито',           desc:'Светлый ром, сироп, сок лайма, мята, газированная вода', emoji:'🍃', price:null, tags:['alc'] },
-    { name:'Виски-кола',       desc:'Виски, кола', emoji:'🧊', price:null, tags:['alc'] },
-    { name:'Лампа Аладдина',   desc:'Джин, тоник', emoji:'🧞', price:null, tags:['alc'] },
-  ]},
-  { id:'hot', title:'Горячие напитки', icon:'☕', note:'Свежесваренный кофе', items:[
-    { name:'Капучино',  desc:'Эспрессо и нежная молочная пена', emoji:'☕', price:null },
-    { name:'Эспрессо',  desc:'Насыщенный и крепкий',            emoji:'☕', price:null },
-    { name:'Американо', desc:'Эспрессо и горячая вода',         emoji:'☕', price:null },
-  ]},
-];
-const TG_USER  = 'Cheb_urash';
+const GH_API = 'https://api.github.com/repos/NACHALNIK67/lakebar/contents/menu.json?ref=main';
+const TG_USER = 'Cheb_urash';
 const TAGS = { hit:['Хит','hit'], soft:['Без алкоголя','soft'], alc:['18+','alc'] };
-/* ================================================================================ */
+const DEFAULT_DATA = {
+  hideUnavailable: true,
+  categories: [
+    { id:'soft', title:'Безалкогольные', icon:'🍋', note:'Освежающие лимонады — для всех возрастов', items:[
+      { id:'passion-lemonade', name:'Лимонад маракуйя', desc:'Маракуйя, сок лайма, сироп, мята, газированная вода', emoji:'🥭', price:null, tags:['hit'], available:true },
+      { id:'berry-lemonade',  name:'Ягодный лимонад',  desc:'Ягодное пюре, сироп, мята, газированная вода', emoji:'🍓', price:null, tags:[], available:true },
+      { id:'mojito-na',       name:'Мохито б/а',       desc:'Сок лайма, сироп, мята, лайм, газированная вода', emoji:'🌿', price:null, tags:['soft'], available:true },
+    ]},
+    { id:'cocktails', title:'Коктейли', icon:'🍸', note:'Только для гостей старше 18 лет', items:[
+      { id:'lake-star',    name:'Lake Star',      desc:'Ванильная водка, сироп, игристое вино, маракуйя', emoji:'⭐', price:null, tags:['hit','alc'], available:true },
+      { id:'aperol',       name:'Апероль',        desc:'Ликёр Aperol, игристое вино, газированная вода', emoji:'🍊', price:null, tags:['alc'], available:true },
+      { id:'mojito',       name:'Мохито',         desc:'Светлый ром, сироп, сок лайма, мята, газированная вода', emoji:'🍃', price:null, tags:['alc'], available:true },
+      { id:'whiskey-cola', name:'Виски-кола',     desc:'Виски, кола', emoji:'🧊', price:null, tags:['alc'], available:true },
+      { id:'aladdin-lamp', name:'Лампа Аладдина', desc:'Джин, тоник', emoji:'🧞', price:null, tags:['alc'], available:true },
+    ]},
+    { id:'hot', title:'Горячие напитки', icon:'☕', note:'Свежесваренный кофе', items:[
+      { id:'cappuccino', name:'Капучино',  desc:'Эспрессо и нежная молочная пена', emoji:'☕', price:null, tags:[], available:true },
+      { id:'espresso',   name:'Эспрессо',  desc:'Насыщенный и крепкий', emoji:'☕', price:null, tags:[], available:true },
+      { id:'americano',  name:'Американо', desc:'Эспрессо и горячая вода', emoji:'☕', price:null, tags:[], available:true },
+    ]},
+  ]
+};
 
 const $ = s => document.querySelector(s);
-const keyOf = (c,i) => c.id + ':' + i;
-const findItem = k => { const [c,i] = k.split(':'); return MENU.find(x=>x.id===c).items[+i]; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const decodeB64 = b64 => {
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+};
+
+let DATA = DEFAULT_DATA;
+let ITEM_MAP = {};
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('lakebar-cart')) || {}; } catch(e) {}
 const save = () => localStorage.setItem('lakebar-cart', JSON.stringify(cart));
-const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+const rub = n => Number(n).toLocaleString('ru-RU') + ' ₽';
+const findItem = id => ITEM_MAP[id];
+
+function rebuildMap(){
+  ITEM_MAP = {};
+  (DATA.categories || []).forEach(c => (c.items || []).forEach(it => { ITEM_MAP[it.id] = it; }));
+  let changed = false;
+  Object.keys(cart).forEach(k => {
+    const it = ITEM_MAP[k];
+    if (!it || it.available === false) { delete cart[k]; changed = true; }
+  });
+  if (changed) save();
+}
+
+function showSkeleton(){
+  $('#tabs').innerHTML = '';
+  $('#menu').innerHTML = `<section class="cat"><div class="grid">${'<div class="skeleton"></div>'.repeat(4)}</div></section>`;
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      document.querySelectorAll('.tab').forEach(t => {
+        const on = t.dataset.target === en.target.id;
+        t.setAttribute('aria-current', on);
+        if (on) {
+          const bar = t.parentElement;
+          bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+        }
+      });
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
 
 function render(){
-  $('#tabs').innerHTML = MENU.map((c,i)=>`<button class="tab" data-target="${c.id}" aria-current="${i===0}">${c.icon} ${c.title}</button>`).join('');
-  $('#menu').innerHTML = MENU.map(c=>`
-    <section class="cat" id="${c.id}">
-      <h2><span aria-hidden="true">${c.icon}</span>${c.title}</h2>
-      <p class="note">${c.note}</p>
-      <div class="grid">${c.items.map((it,i)=>`
-        <article class="item" data-key="${keyOf(c,i)}">
-          <div class="emoji" aria-hidden="true">${it.emoji}</div>
-          <div class="info">
-            <div class="name">${it.name}${(it.tags||[]).map(t=>`<span class="tag ${TAGS[t][1]}">${TAGS[t][0]}</span>`).join('')}</div>
-            <div class="desc">${it.desc}</div>
-            ${it.price ? `<div class="price">${rub(it.price)}</div>` : ''}
-          </div>
-          <div class="ctrl"></div>
-        </article>`).join('')}
-      </div>
-    </section>`).join('');
-  document.querySelectorAll('.item').forEach(updateItem);
+  rebuildMap();
+  const hideUnavail = DATA.hideUnavailable !== false;
+  const visibleCats = (DATA.categories || []).map(c => {
+    const items = (c.items || []).filter(it => hideUnavail ? it.available !== false : true);
+    return { ...c, items };
+  }).filter(c => c.items.length > 0);
+
+  $('#tabs').innerHTML = visibleCats.map((c, i) =>
+    `<button class="tab" data-target="${esc(c.id)}" aria-current="${i === 0}">${esc(c.icon)} ${esc(c.title)}</button>`
+  ).join('');
+
+  if (!visibleCats.length) {
+    $('#menu').innerHTML = `<div class="empty-menu"><b>Меню обновляется</b>Загляните чуть позже или напишите нам в Telegram.</div>`;
+  } else {
+    $('#menu').innerHTML = visibleCats.map(c => `
+      <section class="cat" id="${esc(c.id)}">
+        <h2><span aria-hidden="true">${esc(c.icon)}</span>${esc(c.title)}</h2>
+        ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
+        <div class="grid">${c.items.map(it => {
+          const isAvail = it.available !== false;
+          const tagsHtml = (it.tags || []).filter(t => TAGS[t]).map(t => `<span class="tag ${TAGS[t][1]}">${TAGS[t][0]}</span>`).join('');
+          return `
+          <article class="item${isAvail ? '' : ' unavail'}" data-key="${esc(it.id)}">
+            <div class="emoji" aria-hidden="true">${esc(it.emoji || '🍹')}</div>
+            <div class="info">
+              <div class="name">${esc(it.name)}${tagsHtml}</div>
+              ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ''}
+              ${it.price ? `<div class="price">${rub(it.price)}</div>` : ''}
+            </div>
+            <div class="ctrl">${isAvail ? '' : '<span class="unavail-badge">Нет в наличии</span>'}</div>
+          </article>`;
+        }).join('')}
+        </div>
+      </section>`).join('');
+    document.querySelectorAll('.item:not(.unavail)').forEach(updateItem);
+  }
+
+  io.disconnect();
+  document.querySelectorAll('section.cat').forEach(s => io.observe(s));
+  updateCart();
 }
 
 function updateItem(el){
-  const k = el.dataset.key, q = cart[k] || 0, name = findItem(k).name;
-  el.classList.toggle('in-cart', q>0);
+  const k = el.dataset.key, it = findItem(k);
+  if (!it || it.available === false) return;
+  const q = cart[k] || 0, name = esc(it.name);
+  el.classList.toggle('in-cart', q > 0);
   el.querySelector('.ctrl').innerHTML = q
     ? `<div class="stepper"><button data-act="dec" aria-label="Убрать ${name}">−</button><output>${q}</output><button data-act="inc" aria-label="Добавить ещё ${name}">+</button></div>`
     : `<button class="add" data-act="inc" aria-label="Добавить ${name} в заказ">+</button>`;
 }
 
 function change(k, d){
-  cart[k] = Math.max(0, (cart[k]||0) + d);
+  const it = findItem(k);
+  if (!it || it.available === false) return;
+  cart[k] = Math.max(0, (cart[k] || 0) + d);
   if (!cart[k]) delete cart[k];
   save();
-  const el = document.querySelector(`.item[data-key="${k}"]`); if (el) updateItem(el);
+  const el = document.querySelector(`.item[data-key="${CSS.escape(k)}"]`);
+  if (el) updateItem(el);
   updateCart();
 }
 
 function updateCart(){
-  const keys = Object.keys(cart), count = keys.reduce((s,k)=>s+cart[k],0);
-  const total = keys.reduce((s,k)=>s+(findItem(k).price||0)*cart[k],0);
-  $('#cartbar').classList.toggle('show', count>0);
-  $('#cartcount').textContent = `${count} ${plural(count,['позиция','позиции','позиций'])}` + (total ? ` · ${rub(total)}` : '');
-  $('#lines').innerHTML = keys.map(k=>{ const it=findItem(k); return `
-    <div class="line" data-key="${k}"><span>${it.name}</span>
+  const keys = Object.keys(cart).filter(k => ITEM_MAP[k] && ITEM_MAP[k].available !== false);
+  const count = keys.reduce((s, k) => s + cart[k], 0);
+  const total = keys.reduce((s, k) => s + (Number(ITEM_MAP[k].price) || 0) * cart[k], 0);
+  $('#cartbar').classList.toggle('show', count > 0);
+  $('#cartcount').textContent = `${count} ${plural(count, ['позиция', 'позиции', 'позиций'])}` + (total ? ` · ${rub(total)}` : '');
+  $('#lines').innerHTML = keys.map(k => {
+    const it = ITEM_MAP[k];
+    return `
+    <div class="line" data-key="${esc(k)}"><span>${esc(it.name)}</span>
       <div class="stepper"><button data-act="dec" aria-label="Убрать">−</button><output>${cart[k]}</output><button data-act="inc" aria-label="Добавить">+</button></div>
-    </div>`; }).join('');
+    </div>`;
+  }).join('');
   if (!count) closeSheet();
 }
 
-const plural = (n,f) => f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
+const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
 
 function orderText(){
-  const lines = Object.keys(cart).map(k=>`• ${findItem(k).name} × ${cart[k]}`);
+  const lines = Object.keys(cart).filter(k => ITEM_MAP[k]).map(k => `• ${ITEM_MAP[k].name} × ${cart[k]}`);
   const place = $('#place').value.trim(), comment = $('#comment').value.trim();
   return ['Здравствуйте! Хочу заказать:', ...lines,
     place ? `\nГде я: ${place}` : '', comment ? `Комментарий: ${comment}` : ''].filter(Boolean).join('\n');
 }
 
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3200); }
 function openSheet(){ $('#sheet').classList.add('show'); $('#overlay').classList.add('show'); }
 function closeSheet(){ $('#sheet').classList.remove('show'); $('#overlay').classList.remove('show'); }
 
-document.addEventListener('click', e=>{
+document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
-  if (b){ const k = b.closest('[data-key]').dataset.key; change(k, b.dataset.act==='inc'?1:-1); return; }
+  if (b) { const k = b.closest('[data-key]').dataset.key; change(k, b.dataset.act === 'inc' ? 1 : -1); return; }
   const tab = e.target.closest('.tab');
-  if (tab) document.getElementById(tab.dataset.target).scrollIntoView();
+  if (tab) { const sec = document.getElementById(tab.dataset.target); if (sec) sec.scrollIntoView(); }
 });
 $('#opencart').onclick = openSheet;
 $('#closecart').onclick = closeSheet;
 $('#overlay').onclick = closeSheet;
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
-$('#clearcart').onclick = ()=>{ cart={}; save(); document.querySelectorAll('.item').forEach(updateItem); updateCart(); };
-$('#sendtg').onclick = async ()=>{
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('#clearcart').onclick = () => { cart = {}; save(); document.querySelectorAll('.item:not(.unavail)').forEach(updateItem); updateCart(); };
+$('#sendtg').onclick = async () => {
   try { await navigator.clipboard.writeText(orderText()); toast('Заказ скопирован — вставьте его в чат'); } catch(e) { toast('Откроется чат — опишите заказ'); }
-  setTimeout(()=>window.open(`https://t.me/${TG_USER}`, '_blank'), 600);
+  setTimeout(() => window.open(`https://t.me/${TG_USER}`, '_blank'), 600);
 };
 
-// подсветка активного раздела при прокрутке
-const io = new IntersectionObserver(entries=>{
-  entries.forEach(en=>{ if(en.isIntersecting){
-    document.querySelectorAll('.tab').forEach(t=>{
-      const on = t.dataset.target===en.target.id; t.setAttribute('aria-current', on);
-      if (on){ const bar=t.parentElement; bar.scrollTo({left:t.offsetLeft-bar.clientWidth/2+t.offsetWidth/2,behavior:'smooth'}); }
-    });
-  }});
-},{ rootMargin:'-40% 0px -55% 0px' });
+async function fetchWithTimeout(url, opts = {}, ms = 5000){
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  finally { clearTimeout(id); }
+}
 
-render(); updateCart();
-document.querySelectorAll('section.cat').forEach(s=>io.observe(s));
+async function loadMenu(){
+  showSkeleton();
+  try {
+    const r = await fetchWithTimeout(GH_API, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+    if (r.ok) {
+      const json = await r.json();
+      if (json && json.content) {
+        const parsed = JSON.parse(decodeB64(json.content));
+        if (parsed && Array.isArray(parsed.categories)) { DATA = parsed; render(); return; }
+      }
+    }
+  } catch(e) {}
+
+  try {
+    const r2 = await fetchWithTimeout(`./menu.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (r2.ok) {
+      const parsed2 = await r2.json();
+      if (parsed2 && Array.isArray(parsed2.categories)) { DATA = parsed2; render(); return; }
+    }
+  } catch(e) {}
+
+  DATA = DEFAULT_DATA;
+  render();
+}
+
 $('#year').textContent = new Date().getFullYear();
+loadMenu();
 </script>
 </body>
 </html>

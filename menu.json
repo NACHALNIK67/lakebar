@@ -1,0 +1,129 @@
+{
+  "updatedAt": "2026-12-11T22:30:00+01:00",
+  "hideUnavailable": true,
+  "categories": [
+    {
+      "id": "soft",
+      "title": "Безалкогольные",
+      "icon": "🍋",
+      "note": "Освежающие лимонады — для всех возрастов",
+      "items": [
+        {
+          "id": "passion-lemonade",
+          "name": "Лимонад маракуйя",
+          "desc": "Маракуйя, сок лайма, сироп, мята, газированная вода",
+          "emoji": "🥭",
+          "price": null,
+          "tags": ["hit"],
+          "available": true
+        },
+        {
+          "id": "berry-lemonade",
+          "name": "Ягодный лимонад",
+          "desc": "Ягодное пюре, сироп, мята, газированная вода",
+          "emoji": "🍓",
+          "price": null,
+          "tags": [],
+          "available": true
+        },
+        {
+          "id": "mojito-na",
+          "name": "Мохито б/а",
+          "desc": "Сок лайма, сироп, мята, лайм, газированная вода",
+          "emoji": "🌿",
+          "price": null,
+          "tags": ["soft"],
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "cocktails",
+      "title": "Коктейли",
+      "icon": "🍸",
+      "note": "Только для гостей старше 18 лет",
+      "items": [
+        {
+          "id": "lake-star",
+          "name": "Lake Star",
+          "desc": "Ванильная водка, сироп, игристое вино, маракуйя",
+          "emoji": "⭐",
+          "price": null,
+          "tags": ["hit", "alc"],
+          "available": true
+        },
+        {
+          "id": "aperol",
+          "name": "Апероль",
+          "desc": "Ликёр Aperol, игристое вино, газированная вода",
+          "emoji": "🍊",
+          "price": null,
+          "tags": ["alc"],
+          "available": true
+        },
+        {
+          "id": "mojito",
+          "name": "Мохито",
+          "desc": "Светлый ром, сироп, сок лайма, мята, газированная вода",
+          "emoji": "🍃",
+          "price": null,
+          "tags": ["alc"],
+          "available": true
+        },
+        {
+          "id": "whiskey-cola",
+          "name": "Виски-кола",
+          "desc": "Виски, кола",
+          "emoji": "🧊",
+          "price": null,
+          "tags": ["alc"],
+          "available": true
+        },
+        {
+          "id": "aladdin-lamp",
+          "name": "Лампа Аладдина",
+          "desc": "Джин, тоник",
+          "emoji": "🧞",
+          "price": null,
+          "tags": ["alc"],
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "hot",
+      "title": "Горячие напитки",
+      "icon": "☕",
+      "note": "Свежесваренный кофе",
+      "items": [
+        {
+          "id": "cappuccino",
+          "name": "Капучино",
+          "desc": "Эспрессо и нежная молочная пена",
+          "emoji": "☕",
+          "price": null,
+          "tags": [],
+          "available": true
+        },
+        {
+          "id": "espresso",
+          "name": "Эспрессо",
+          "desc": "Насыщенный и крепкий",
+          "emoji": "☕",
+          "price": null,
+          "tags": [],
+          "available": true
+        },
+        {
+          "id": "americano",
+          "name": "Американо",
+          "desc": "Эспрессо и горячая вода",
+          "emoji": "☕",
+          "price": null,
+          "tags": [],
+          "available": true
+        }
+      ]
+    }
+  ]
+}
