@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T05:45:11.494Z",
+  "updatedAt": "2026-12-15T05:45:26.151Z",
   "hideUnavailable": true,
   "categories": [
     {
@@ -26,7 +26,7 @@
           "emoji": "🍓",
           "price": null,
           "tags": [],
-          "available": false
+          "available": true
         },
         {
           "id": "mojito-na",
