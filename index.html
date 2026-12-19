@@ -582,7 +582,7 @@
   <label for="comment">Комментарий</label>
   <textarea id="comment" rows="2" placeholder="Без льда, поменьше сиропа…"></textarea>
   <div class="btns">
-    <button class="btn primary block" id="sendtg">Отправить в Telegram</button>
+    <a class="btn primary block" id="sendtg" href="https://t.me/Cheb_urash" target="_blank" rel="noopener">Отправить в Telegram</a>
     <button class="btn ghost block" id="closecart">Вернуться к меню</button>
   </div>
 </div>
@@ -742,15 +742,26 @@ function updateCart(){
     </div>`;
   }).join('');
   if (!count) closeSheet();
+  updateTgLink();
 }
 
 const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
 
 function orderText(){
-  const lines = Object.keys(cart).filter(k => ITEM_MAP[k]).map(k => `${ITEM_MAP[k].name} x ${cart[k]}`);
+  const keys = Object.keys(cart).filter(k => ITEM_MAP[k] && ITEM_MAP[k].available !== false);
+  const lines = keys.map(k => {
+    const it = ITEM_MAP[k];
+    return `${it.name} x ${cart[k]}` + (it.price ? ` (${rub(Number(it.price) * cart[k])})` : '');
+  });
+  const total = keys.reduce((s, k) => s + (Number(ITEM_MAP[k].price) || 0) * cart[k], 0);
   const place = $('#place').value.trim(), comment = $('#comment').value.trim();
   return ['Здравствуйте! Хочу заказать:', ...lines,
+    total ? `Итого: ${rub(total)}` : '',
     place ? `\nГде я: ${place}` : '', comment ? `Комментарий: ${comment}` : ''].filter(Boolean).join('\n');
+}
+
+function updateTgLink(){
+  $('#sendtg').href = `https://t.me/${TG_USER}?text=${encodeURIComponent(orderText())}`;
 }
 
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3200); }
@@ -768,9 +779,12 @@ $('#closecart').onclick = closeSheet;
 $('#overlay').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#clearcart').onclick = () => { cart = {}; save(); document.querySelectorAll('.item:not(.unavail)').forEach(updateItem); updateCart(); };
-$('#sendtg').onclick = async () => {
-  try { await navigator.clipboard.writeText(orderText()); toast('Заказ скопирован. Вставьте его в чат.'); } catch(e) { toast('Откроется чат, опишите заказ.'); }
-  setTimeout(() => window.open(`https://t.me/${TG_USER}`, '_blank'), 600);
+$('#place').oninput = updateTgLink;
+$('#comment').oninput = updateTgLink;
+$('#sendtg').onclick = () => {
+  const text = orderText();
+  $('#sendtg').href = `https://t.me/${TG_USER}?text=${encodeURIComponent(text)}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
 };
 $('#toggleLegal').onclick = () => {
   const p = $('#legalPanel');
